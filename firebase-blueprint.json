@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Course Registration",
+      "description": "Details for student course applications",
+      "type": "object",
+      "properties": {
+        "studentName": { "type": "string", "description": "Name of the student" },
+        "phone": { "type": "string", "description": "Contact number" },
+        "courseType": { "type": "string", "description": "Type of course enrolled" },
+        "paymentMethod": { "type": "string", "enum": ["gpay", "phonepe", "paytm", "upi", "card", "none"], "description": "Selected payment method" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "completed"], "description": "Status of the payment" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected"], "description": "Application status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["studentName", "phone", "courseType", "status", "createdAt"]
+    },
+    "Booking": {
+      "title": "Service Booking",
+      "description": "Tailoring service appointments from customers",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "description": "Name of the customer" },
+        "phone": { "type": "string", "description": "Contact number" },
+        "serviceType": { "type": "string", "description": "The tailoring service requested" },
+        "preferredTime": { "type": "string", "format": "date-time", "description": "Customer preferred time slot" },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "cancelled"], "description": "Booking status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["customerName", "phone", "serviceType", "preferredTime", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "Collection of student course registrations"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of customer tailoring service bookings"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection testing
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Validation for Registration
+    function isValidRegistration(data) {
+      return data.keys().hasAll(['studentName', 'phone', 'courseType', 'paymentMethod', 'paymentStatus', 'status', 'createdAt'])
+        && data.keys().size() == 7
+        && data.studentName is string && data.studentName.size() <= 100
+        && data.phone is string && data.phone.size() <= 20
+        && data.courseType is string && data.courseType.size() <= 100
+        && data.paymentMethod in ['gpay', 'phonepe', 'paytm', 'upi', 'card', 'none']
+        && data.paymentStatus in ['pending', 'completed']
+        && data.status in ['pending', 'confirmed', 'rejected']
+        && data.createdAt == request.time;
+    }
+
+    // Validation for Booking
+    function isValidBooking(data) {
+      return data.keys().hasAll(['customerName', 'phone', 'serviceType', 'preferredTime', 'status', 'createdAt'])
+        && data.keys().size() == 6
+        && data.customerName is string && data.customerName.size() <= 100
+        && data.phone is string && data.phone.size() <= 20
+        && data.serviceType is string && data.serviceType.size() <= 100
+        && data.preferredTime is string && data.preferredTime.size() <= 100
+        && data.status in ['scheduled', 'completed', 'cancelled']
+        && data.createdAt == request.time;
+    }
+
+    // Registrations Collection
+    match /registrations/{registrationId} {
+      allow create: if isValidId(registrationId) && isValidRegistration(incoming());
+      allow read, update, delete: if false; 
+    }
+
+    // Bookings Collection
+    match /bookings/{bookingId} {
+      allow create: if isValidId(bookingId) && isValidBooking(incoming());
+      allow read, update, delete: if false;
+    }
+  }
+}
